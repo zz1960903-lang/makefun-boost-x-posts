@@ -12,11 +12,17 @@ if (!Array.isArray(parsed.posts) || parsed.posts.length === 0 || parsed.posts.le
   console.error('POSTS.json must list between 1 and 4 post addresses');
   process.exit(1);
 }
+const seen = new Set<string>();
 for (const post of parsed.posts) {
-  if (typeof post !== 'string' || !post.startsWith('https://x.com/')) {
+  if (typeof post !== 'string' || !/^https:\/\/x\.com\/[^/]+\/status\/\d+$/.test(post)) {
     console.error(`not an X post address: ${post}`);
     process.exit(1);
   }
+  if (seen.has(post)) {
+    console.error(`duplicate post address: ${post}`);
+    process.exit(1);
+  }
+  seen.add(post);
 }
 mkdirSync(outputDir, { recursive: true });
 copyFileSync(source, join(outputDir, 'POSTS.json'));
